@@ -1,0 +1,54 @@
+name: flash21
+
+services:
+  db:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_USER: app
+      POSTGRES_DB: app
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?.env 파일에 POSTGRES_PASSWORD를 설정하세요}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U app -d app"]
+      interval: 5s
+      retries: 10
+    restart: unless-stopped
+
+  ai:
+    image: ghcr.io/flash21-internship/ai:${AI_TAG:-latest}
+    build: ../AI
+    environment:
+      # Ollama는 컨테이너가 아닌 호스트 PC에서 실행한다.
+      LLM_BASE_URL: http://host.docker.internal:11434/v1
+      LLM_MODEL: qwen3:8b
+    extra_hosts:
+      - host.docker.internal:host-gateway
+    restart: unless-stopped
+
+  backend:
+    image: ghcr.io/flash21-internship/backend:${BACKEND_TAG:-latest}
+    build: ../backend
+    environment:
+      PGHOST: db
+      PGUSER: app
+      PGDATABASE: app
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      AI_URL: http://ai:8000
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  frontend:
+    image: ghcr.io/flash21-internship/frontend:${FRONTEND_TAG:-latest}
+    build: ../frontend
+    ports:
+      # 로그인이 생기기 전까지는 이 PC에서만 접속할 수 있게 한다.
+      - 127.0.0.1:3000:8080
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+volumes:
+  db-data:
