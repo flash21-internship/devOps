@@ -9,7 +9,7 @@
 | `frontend` | `ghcr.io/flash21-internship/frontend` | http://localhost:3000 |
 | `backend` | `ghcr.io/flash21-internship/backend` | `frontend`의 `/api`를 통해서만 |
 | `ai` | `ghcr.io/flash21-internship/ai` | `backend`에서만 |
-| `db` | `pgvector/pgvector:pg17` | `backend`에서만 |
+| `db` | `pgvector/pgvector:pg18` | `backend`에서만 |
 
 Ollama는 컨테이너가 아닌 PC에 직접 설치합니다. Mac에서는 컨테이너 안에서 GPU를 쓸 수 없기 때문입니다.
 
@@ -19,7 +19,7 @@ Ollama는 컨테이너가 아닌 PC에 직접 설치합니다. Mac에서는 컨�
 
 ```bash
 cp .env.example .env      # Windows PowerShell: copy .env.example .env
-                          # .env의 비밀번호를 바꿉니다.
+                          # .env의 비밀번호를 바꾸고, 회사 DB 접속 정보(SOURCE_DB_*)를 채웁니다.
 ollama pull qwen3:8b
 docker compose up -d --build
 ```
@@ -35,6 +35,8 @@ docker compose up -d --no-build
 ```
 
 종료는 `docker compose down`입니다. `-v`를 붙이면 **DB 데이터까지 삭제됩니다.**
+
+회사 DB 접속 정보와 실제 테이블 구조는 커밋, PR, 이슈에 적지 않습니다.
 
 ## CI/CD
 

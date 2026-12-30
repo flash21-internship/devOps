@@ -2,13 +2,13 @@ name: flash21
 
 services:
   db:
-    image: pgvector/pgvector:pg17
+    image: pgvector/pgvector:pg18
     environment:
       POSTGRES_USER: app
       POSTGRES_DB: app
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?.env 파일에 POSTGRES_PASSWORD를 설정하세요}
     volumes:
-      - db-data:/var/lib/postgresql/data
+      - db-data:/var/lib/postgresql
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U app -d app"]
       interval: 5s
@@ -35,6 +35,12 @@ services:
       PGDATABASE: app
       PGPASSWORD: ${POSTGRES_PASSWORD}
       AI_URL: http://ai:8000
+      # 회사 원천 DB. 비어 있으면 연결하지 않는다.
+      SOURCE_DB_HOST: ${SOURCE_DB_HOST:-}
+      SOURCE_DB_PORT: ${SOURCE_DB_PORT:-}
+      SOURCE_DB_NAME: ${SOURCE_DB_NAME:-}
+      SOURCE_DB_USER: ${SOURCE_DB_USER:-}
+      SOURCE_DB_PASSWORD: ${SOURCE_DB_PASSWORD:-}
     depends_on:
       db:
         condition: service_healthy
