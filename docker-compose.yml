@@ -41,6 +41,11 @@ services:
       SOURCE_DB_NAME: ${SOURCE_DB_NAME:-}
       SOURCE_DB_USER: ${SOURCE_DB_USER:-}
       SOURCE_DB_PASSWORD: ${SOURCE_DB_PASSWORD:-}
+      SOURCE_DB_MAPPING: ${SOURCE_DB_MAPPING:-}
+      FIRST_SEARCH_BACKEND: ${FIRST_SEARCH_BACKEND:-mock}
+    volumes:
+      # 매핑 파일에는 실제 테이블 구조가 있어 이미지에 넣지 않고 실행할 때만 연결한다.
+      - ../backend/private:/srv/private:ro
     depends_on:
       db:
         condition: service_healthy
