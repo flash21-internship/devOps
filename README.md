@@ -24,6 +24,13 @@ ollama pull qwen3:8b
 docker compose up -d --build
 ```
 
+기본값은 가짜 검색입니다. 회사 DB에서 검색하려면 따로 전달받은 매핑 파일을 `backend/private/source_mapping.sql`에 두고 `.env`를 다음과 같이 바꾼 뒤 다시 실행합니다.
+
+```bash
+SOURCE_DB_MAPPING=private/source_mapping.sql
+FIRST_SEARCH_BACKEND=database
+```
+
 http://localhost:3000 에서 백엔드, DB, AI가 모두 "정상"인지 확인합니다.
 
 내 코드 대신 `main`에서 배포된 이미지를 쓰려면 다음과 같이 실행합니다.
